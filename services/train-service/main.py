@@ -7,12 +7,10 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
 from common.logger import setup_logger
-from common.otel import setup_opentelemetry
 from common.chaos import ChaosMiddleware
 
 app = FastAPI(title="Train Service")
 app.add_middleware(ChaosMiddleware)
-setup_opentelemetry(app, "train-service")
 logger = setup_logger("train-service")
 
 class TrainRoute(BaseModel):

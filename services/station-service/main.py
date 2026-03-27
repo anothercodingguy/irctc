@@ -7,13 +7,11 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List, Optional
 from common.logger import setup_logger
-from common.otel import setup_opentelemetry
 from common.chaos import ChaosMiddleware
 import uuid
 
 app = FastAPI(title="Station Service")
 app.add_middleware(ChaosMiddleware)
-setup_opentelemetry(app, "station-service")
 logger = setup_logger("station-service")
 
 class Station(BaseModel):

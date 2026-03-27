@@ -11,4 +11,6 @@ COPY common/ ./common/
 # Copy the specific service code
 COPY ${SERVICE_NAME}/ ./
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+ENV OTEL_SERVICE_NAME=${SERVICE_NAME}
+
+CMD ["opentelemetry-instrument", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

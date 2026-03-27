@@ -7,12 +7,10 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import httpx
 from common.logger import setup_logger
-from common.otel import setup_opentelemetry
 from common.chaos import ChaosMiddleware
 
 app = FastAPI(title="Payment Service")
 app.add_middleware(ChaosMiddleware)
-setup_opentelemetry(app, "payment-service")
 logger = setup_logger("payment-service")
 
 ORDER_SERVICE_URL = os.getenv("ORDER_SERVICE_URL", "http://order-service:8000")

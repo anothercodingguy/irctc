@@ -1,41 +1,40 @@
 import sys
 import os
+import json
 
-# Ensure common is in path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
 from common.logger import setup_logger
-from common.otel import setup_opentelemetry
 from common.chaos import ChaosMiddleware
 import uuid
 
 app = FastAPI(title="User Service")
 app.add_middleware(ChaosMiddleware)
-setup_opentelemetry(app, "user-service")
 logger = setup_logger("user-service")
+
+CONFIG_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "common", "user_config.json")
+
+def load_users():
+    with open(CONFIG_PATH, "r") as f:
+        return json.load(f)
 
 class User(BaseModel):
     id: str = ""
     username: str
     password: str
 
-# Mock Database
-DB = {
-    "1": {"id": "1", "username": "admin", "password": "password"},
-    "2": {"id": "2", "username": "suyash", "password": "password"}
-}
-
 @app.get("/users", response_model=List[User])
 def get_users():
     logger.info("Fetching all users")
-    return list(DB.values())
+    return list(load_users().values())
 
 @app.get("/users/{user_id}", response_model=User)
 def get_user(user_id: str):
-    user = DB.get(user_id)
+    db = load_users()
+    user = db.get(user_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return user
@@ -43,15 +42,18 @@ def get_user(user_id: str):
 @app.get("/users/name/{username}", response_model=User)
 def get_user_by_name(username: str):
     logger.info(f"Fetching user by name: {username}")
-    for user in DB.values():
+    for user in load_users().values():
         if user["username"] == username:
             return user
     raise HTTPException(status_code=404, detail="User not found")
 
 @app.post("/users", response_model=User)
 def create_user(user: User):
+    db = load_users()
     new_id = str(uuid.uuid4())
     user.id = new_id
-    DB[new_id] = user.model_dump()
+    db[new_id] = user.model_dump()
+    with open(CONFIG_PATH, "w") as f:
+        json.dump(db, f, indent=2)
     logger.info(f"Created user {new_id}")
     return user

@@ -6,12 +6,10 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fastapi import FastAPI, Request, Response
 from common.logger import setup_logger
-from common.otel import setup_opentelemetry
 from common.chaos import ChaosMiddleware
 
 app = FastAPI(title="Gateway Service")
 app.add_middleware(ChaosMiddleware)
-setup_opentelemetry(app, "gateway-service")
 logger = setup_logger("gateway-service")
 
 SERVICE_MAPPING = {

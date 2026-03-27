@@ -7,13 +7,11 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
 from common.logger import setup_logger
-from common.otel import setup_opentelemetry
 from common.chaos import ChaosMiddleware
 from datetime import datetime
 
 app = FastAPI(title="Schedule Service")
 app.add_middleware(ChaosMiddleware)
-setup_opentelemetry(app, "schedule-service")
 logger = setup_logger("schedule-service")
 
 class Schedule(BaseModel):

@@ -7,13 +7,11 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
 from common.logger import setup_logger
-from common.otel import setup_opentelemetry
 from common.chaos import ChaosMiddleware
 import httpx
 
 app = FastAPI(title="Ticket Service")
 app.add_middleware(ChaosMiddleware)
-setup_opentelemetry(app, "ticket-service")
 logger = setup_logger("ticket-service")
 
 class Ticket(BaseModel):
